@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>User Names</title>
+    <style>
+        .user-entry {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin: 10px 0;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 5px; 
+            width: 100%;
+        }
+
+        .user-name {
+            font-size: 24px;
+            background-color: salmon;
+            padding: 10px;
+            border-radius: 5px;
+        }
+
+        .buttons {
+            display: flex;
+            flex-direction: column; /* Stack buttons vertically */
+            gap: 10px; /* space between buttons */
+        }
+
+        .d-flex {
+            display: flex;
+        }
+
+        .p-10 {
+            padding: 10px;
+        }
+
+        .m-15 {
+            margin: 0; /* reset margin for tighter layout */
+        }
+
+        li {
+            list-style-type: none;
+        }
+
+        .max-wid {
+            max-width: 350px;
+        }
+
+        .pr-1 {
+            padding-right: 1rem;
+        }
+    </style>
+</head>
+<body>
+    <ul>
+        {% for user in users %}
+        <li>
+            <div class="user-entry">
+                <span class="user-name">{{ user.user_name|escape }}</span>
+                <div class="buttons">
+                    <button class="p-10 m-15 system-details-btn" data-user-id="{{ user.id }}">System Details</button>
+                    <button class="p-10 m-15 process-details-btn" data-user-id="{{ user.id }}">Processes Details</button>
+                </div>
+                <div class="d-flex">
+                    <p class="paras" data-para-id="{{ user.id }}"></p>
+                    <!-- <table style="width:100%">
+                        <tr>
+                          <th>Company</th>
+                          <th>Contact</th>
+                          <th>Country</th>
+                        </tr>
+                        <tr>
+                          <td>Alfreds Futterkiste</td>
+                          <td>Maria Anders</td>
+                          <td>Germany</td>
+                        </tr>
+                        <tr>
+                          <td>Centro comercial Moctezuma</td>
+                          <td>Francisco Chang</td>
+                          <td>Mexico</td>
+                        </tr>
+                      </table> -->
+                </div>
+            </div>
+        </li>
+        {% endfor %}
+    </ul>
+</body>
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const systemButtons = document.querySelectorAll('.system-details-btn');
+        const processesButtons = document.querySelectorAll('.process-details-btn');
+        const paragraphs = document.querySelectorAll('.paras');
+    
+        systemButtons.forEach(button => {
+            button.addEventListener('click', function() {
+                const userId = this.getAttribute('data-user-id');
+                const url = `/users/${userId}/systeminfo/`;
+    
+                fetch(url)
+                    .then(response => {
+                        if (!response.ok) {
+                            throw new Error('Network response was not ok');
+                        }
+                        return response.json(); // or .text() depending on your API
+                    })
+                    .then(data => {
+                        // Handle/display the response data
+                        console.log('System Info:', data);
+                        // alert(`System Info: ${JSON.stringify(data)}`);
+                        paragraphs.forEach(para => {
+                            const paraId = para.getAttribute("data-para-id");
+
+                            if(paraId === userId) {
+                                let htmlContent = "<table class='pr-1'>";
+                                let keys = Object.keys(data);
+
+                                for(let i=0;i<keys.length;++i) {
+                                    htmlContent += "<tr><td>" + JSON.stringify(keys[i]) + "</td><td>" + JSON.stringify(data[keys[i]]) + "</td></tr>";
+                                }
+                                htmlContent += "</table>"
+                                para.innerHTML = htmlContent;
+                            }
+                        })
+                    })
+                    .catch(error => {
+                        console.error('Fetch error:', error);
+                        alert('Failed to fetch system info');
+                    });
+            });
+        });
+
+        processesButtons.forEach(button => {
+            button.addEventListener('click', function() {
+                const userId = this.getAttribute('data-user-id');
+                const url = `/users/${userId}/processinfo/`;
+    
+                fetch(url)
+                    .then(response => {
+                        if (!response.ok) {
+                            throw new Error('Network response was not ok');
+                        }
+                        return response.json(); // or .text() depending on your API
+                    })
+                    .then(data => {
+                        // Handle/display the response data
+                        console.log('System Info:', data);
+                        // alert(`System Info: ${JSON.stringify(data)}`);
+                        paragraphs.forEach(para => {
+                            const paraId = para.getAttribute("data-para-id");
+
+                            if(paraId === userId) {
+                                let htmlContent = "<table class='pr-1'><tr>\
+                                    <th>Name</th><th>Memory Usage (MB)</th><th>CPU Usage (%)</th><th>PID</th></tr>";
+                                
+
+                                for(let i=0;i<data.length;++i) {
+                                    // let keys = Object.keys(data[i]);
+                                    htmlContent += "<tr><td>" + JSON.stringify(data[i].Name) + "</td><td>" + JSON.stringify(data[i].Memory_Usage)
+                                        + JSON.stringify(data[i].CPU_Usage) + "</td><td>" + JSON.stringify(data[i].PID) + "</td></tr>";
+                                }
+                                htmlContent += "</table>"
+                                para.innerHTML = htmlContent;
+                            }
+                        })
+                    })
+                    .catch(error => {
+                        console.error('Fetch error:', error);
+                        alert('Failed to fetch system info');
+                    });
+            });
+        });
+    });
+    </script>
+</html>
